@@ -1,81 +1,26 @@
-# 🧠 Active Directory Attack Lab
+# Active Directory Security Lab
 
-A complete lab environment to simulate and understand real-world Active Directory (AD) attacks. This lab is built using VMware and includes various common attack techniques used by adversaries in enterprise networks.
+A hands-on lab exploring authentication and privilege management in a VMware-hosted Windows domain. The project documents how access was validated and how changes to privileged group membership were verified.
 
----
+## Lab Environment
 
-## 🏗️ Lab Architecture
+| Role | System |
+|---|---|
+| Domain controller | Windows Server with Active Directory Domain Services |
+| Domain client | Windows 10 joined to the lab domain |
+| Assessment workstation | Kali Linux |
 
-- **Attacker Machine**: Kali Linux
-- **Domain Controller**: Windows Server (Domain: `corp.local`)
-- **Domain User Client**: Windows 10 (Joined to the domain)
+## Documented Findings
 
----
+- **Authentication:** A Pass-the-Hash test authenticated as the lab’s domain administrator. The screenshot shows the account identity after authentication.
+- **Privileged group membership:** A separate screenshot shows that a test account was added to the `Domain Admins` group.
 
-## 🎯 Objectives
+## Defensive Takeaways
 
-- Understand Active Directory structure and enumeration.
-- Simulate real-world attacks like:
-  - Kerberoasting
-  - AS-REP Roasting
-  - Pass-the-Hash
-  - DCSync
-- Escalate privileges to **Domain Admin**.
+- Audit `Domain Admins` membership and alert on unexpected additions.
+- Use separate accounts for routine work and privileged administration.
+- Review where NTLM authentication is still required and reduce its use where feasible.
 
----
+## Evidence
 
-## ⚙️ Setup & Configuration
-
-1. Install VMware and set up 3 virtual machines.
-2. Configure Active Directory on Windows Server.
-3. Join Windows 10 client to the domain.
-4. Create standard user accounts in the domain (`user1`, `user2`, etc.).
-5. Ensure communication between machines (test with `ping` and `nslookup`).
-
----
-
-## 🔍 Enumeration Phase
-
-- Collected domain info using:
-  - `ldapsearch`
-  - `rpcclient`
-  - `enum4linux`
-  - `BloodHound`
-- Extracted user list and SPNs.
-
----
-
-## 🛠️ Attack Techniques Used
-
-### 1. 🔥 Kerberoasting
-- Tool used: `GetUserSPNs.py`
-- Extracted service account TGTs and cracked them offline.
-
-### 2. 🧊 AS-REP Roasting
-- Tool used: `GetNPUsers.py`
-- Targeted users without Kerberos pre-authentication.
-
-### 3. 🧪 Pass-the-Hash
-- Used stolen NTLM hashes to authenticate directly without password.
-
-### 4. 🧬 DCSync Attack
-- Used `secretsdump.py` to replicate AD database and extract Administrator NTLM hash.
-- Gained **Domain Admin** privileges.
-
----
-
-## 📸 Screenshots
-
-All key steps (setup, enumeration, exploitation, privilege escalation) are documented with screenshots in the `screenshots/` folder.
-
----
-
-## 🧾 Documentation
-
-Full PDF report is included in the repo:
-- Detailed steps
-- All commands used
-- Troubleshooting tips
-- Attack diagrams
-
----
+The [group membership screenshot](screenshots/Privilege%20Escalation%20by%20Adding%20User%20to%20Domain%20Admins%20Group.png) shows the test account in the resulting membership list.
